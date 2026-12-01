@@ -33,6 +33,9 @@ import AccountService from "./components/AccountService";
 import NonResidentService from "./components/NonResidentService";
 import MoneyTransfers from "./components/MoneyTransfers";
 import PaymentSystems from "./components/PaymentSystems";
+import CustomerRights from "./components/CustomerRights";
+import ResidencyCriteria from "./components/ResidencyCriteria";
+import Regulation from "./components/Regulation";
 import Cart from "./pages/Cart";
 
 // Բիզնես բաժնի իմպորտներ
@@ -177,6 +180,11 @@ function Layout() {
           {/* EvocaTOUCH */}
           <Route path="/evoca-touch" element={<EvocaTouch />} />
           <Route path="/business/evoca-touch" element={<EvocaTouch />} />
+
+          {/* Useful links */}
+          <Route path="/customer-rights" element={<CustomerRights />} />
+          <Route path="/residency-criteria" element={<ResidencyCriteria />} />
+          <Route path="/regulation" element={<Regulation />} />
 
           {/* Cart */}
           <Route path="/cart" element={<Cart />} />
