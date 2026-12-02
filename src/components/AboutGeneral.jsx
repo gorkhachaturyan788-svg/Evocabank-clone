@@ -1,43 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const GENERAL_IMAGE =
   "https://www.evoca.am/images-cache/about_pages/1/16201288751575/780x570.png";
-
-const HISTORY_IMAGE =
-  "https://www.evoca.am/images-cache/histories/1/17823049564741/450x330.png";
-
-const HISTORY_ITEMS = [
-  {
-    year: "2026",
-    text: "Բանկը բացեց նոր «Աջափնյակ» մասնաճյուղը, կնքեց նոր միջազգային համագործակցության պայմանագրեր, մասնակցեց միջազգային կոնֆերանսների, արժանացավ հեղինակավոր մրցանակների և կյանքի կոչեց Երևանը գունավորող street art-երը:",
-    image: HISTORY_IMAGE,
-  },
-  {
-    year: "2025",
-    text: "Բանկը շարունակեց թվային հարթակների կատարելագործումը, ընդլայնեց ներդրումային և վճարային ծառայությունների հասանելիությունը՝ նշելով իր 35-ամյակը:",
-    image: HISTORY_IMAGE,
-  },
-  {
-    year: "2024",
-    text: "Բանկը ներդրեց նոր թվային լուծումներ EvocaTOUCH-ում ու EvocaONLINE-ում, զարգացրեց ՓՄՁ և ներդրումային ուղղությունները:",
-    image: HISTORY_IMAGE,
-  },
-  {
-    year: "2023",
-    text: "Բանկը շարունակեց ակտիվ մասնակցությունը կրթական, մշակութային և տեխնոլոգիական նախաձեռնություններին՝ ամրապնդելով իր դիրքերը ֆինանսական շուկայում:",
-    image: HISTORY_IMAGE,
-  },
-  {
-    year: "2022",
-    text: "Բանկը զարգացրեց առցանց բանկային գործիքները և շարունակեց հաճախորդակենտրոն ծառայությունների թվայնացումը:",
-    image: HISTORY_IMAGE,
-  },
-  {
-    year: "2021",
-    text: "Բանկը շարունակեց ռազմավարական թվային վերափոխումը՝ առաջարկելով արագ, պարզ և հասանելի ֆինանսական լուծումներ:",
-    image: HISTORY_IMAGE,
-  },
-];
 
 const CSR_ITEMS = [
   "Նորագույն տեխնոլոգիաների զարգացում, նորարար նախաձեռնություններ, startup-եր,",
@@ -46,18 +10,26 @@ const CSR_ITEMS = [
   "Հասարակության առավել խոցելի խմբեր, մասնավորապես՝ ծնողազուրկ կամ հատուկ խնամքի տակ գտնվող երեխաներ:",
 ];
 
-export default function AboutGeneral() {
+export default function AboutGeneral({ historyItems = [] }) {
   const [selectedYearIndex, setSelectedYearIndex] = useState(0);
   const [videoPlaying, setVideoPlaying] = useState(false);
 
-  const currentHistory = HISTORY_ITEMS[selectedYearIndex] || HISTORY_ITEMS[0];
+  useEffect(() => {
+    if (selectedYearIndex >= historyItems.length && historyItems.length > 0) {
+      setSelectedYearIndex(0);
+    }
+  }, [historyItems, selectedYearIndex]);
+
+  const currentHistory = historyItems[selectedYearIndex] || historyItems[0] || null;
 
   const handlePrevYear = () => {
-    setSelectedYearIndex((prev) => (prev - 1 + HISTORY_ITEMS.length) % HISTORY_ITEMS.length);
+    if (!historyItems.length) return;
+    setSelectedYearIndex((prev) => (prev - 1 + historyItems.length) % historyItems.length);
   };
 
   const handleNextYear = () => {
-    setSelectedYearIndex((prev) => (prev + 1) % HISTORY_ITEMS.length);
+    if (!historyItems.length) return;
+    setSelectedYearIndex((prev) => (prev + 1) % historyItems.length);
   };
 
   return (
@@ -126,87 +98,89 @@ export default function AboutGeneral() {
       </section>
 
       {/* ---------- 3. Բանկի պատմությունը ---------- */}
-      <section className="mx-auto max-w-[1260px] px-6 py-16 sm:py-20 lg:px-10">
-        <h2 className="mb-12 text-[28px] font-bold leading-tight text-[#1d1d1f] sm:text-[34px]">
-          Բանկի պատմությունը
-        </h2>
+      {historyItems.length > 0 && currentHistory && (
+        <section className="mx-auto max-w-[1260px] px-6 py-16 sm:py-20 lg:px-10">
+          <h2 className="mb-12 text-[28px] font-bold leading-tight text-[#1d1d1f] sm:text-[34px]">
+            Բանկի պատմությունը
+          </h2>
 
-        {/* Ժամանակացույցի տարիներ */}
-        <div className="mx-auto mb-12 flex max-w-[920px] items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={handlePrevYear}
-            aria-label="Նախորդ տարի"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6a00d1] transition-colors hover:bg-[#f4ecfb]"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-              <path d="M19 12H5M11 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
+          {/* Ժամանակացույցի տարիներ */}
+          <div className="mx-auto mb-12 flex max-w-[920px] items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handlePrevYear}
+              aria-label="Նախորդ տարի"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6a00d1] transition-colors hover:bg-[#f4ecfb]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                <path d="M19 12H5M11 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
 
-          <div className="relative flex flex-1 items-center justify-between px-2 sm:px-6">
-            <div
-              className="pointer-events-none absolute top-[34px] left-6 right-6 h-[1px] bg-[#d8d8e0]"
-              aria-hidden="true"
-            />
-
-            {HISTORY_ITEMS.map((item, idx) => {
-              const isSelected = idx === selectedYearIndex;
-              return (
-                <button
-                  key={item.year}
-                  type="button"
-                  onClick={() => setSelectedYearIndex(idx)}
-                  className="relative z-10 flex cursor-pointer flex-col items-center gap-2.5 focus:outline-none"
-                >
-                  <span
-                    className={`text-[14px] font-bold transition-colors sm:text-[16px] ${
-                      isSelected ? "text-[#6a00d1]" : "text-[#2d2d32] hover:text-[#6a00d1]"
-                    }`}
-                  >
-                    {item.year}
-                  </span>
-                  <span
-                    className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${
-                      isSelected
-                        ? "border-[#6a00d1] bg-[#6a00d1] ring-4 ring-[#6a00d1]/20"
-                        : "border-[#5a5a60] bg-white"
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNextYear}
-            aria-label="Հաջորդ տարի"
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6a00d1] transition-colors hover:bg-[#f4ecfb]"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
-              <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Տարվա բովանդակություն և նկար */}
-        <div className="mx-auto grid max-w-[1040px] grid-cols-1 items-center gap-6 lg:grid-cols-12">
-          <div className="rounded-br-[36px] bg-[#f4effa] p-7 sm:p-9 lg:col-span-6">
-            <p className="text-[14px] leading-[1.7] text-[#2d2d32]">{currentHistory.text}</p>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-[2px] bg-[#e6e6ea] shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
-              <img
-                src={currentHistory.image}
-                alt={`Բանկի պատմությունը ${currentHistory.year}`}
-                className="h-[250px] w-full object-cover sm:h-[310px]"
+            <div className="relative flex flex-1 items-center justify-between px-2 sm:px-6">
+              <div
+                className="pointer-events-none absolute top-[34px] left-6 right-6 h-[1px] bg-[#d8d8e0]"
+                aria-hidden="true"
               />
+
+              {historyItems.map((item, idx) => {
+                const isSelected = idx === selectedYearIndex;
+                return (
+                  <button
+                    key={item.year || idx}
+                    type="button"
+                    onClick={() => setSelectedYearIndex(idx)}
+                    className="relative z-10 flex cursor-pointer flex-col items-center gap-2.5 focus:outline-none"
+                  >
+                    <span
+                      className={`text-[14px] font-bold transition-colors sm:text-[16px] ${
+                        isSelected ? "text-[#6a00d1]" : "text-[#2d2d32] hover:text-[#6a00d1]"
+                      }`}
+                    >
+                      {item.year}
+                    </span>
+                    <span
+                      className={`flex h-4 w-4 items-center justify-center rounded-full border transition-all ${
+                        isSelected
+                          ? "border-[#6a00d1] bg-[#6a00d1] ring-4 ring-[#6a00d1]/20"
+                          : "border-[#5a5a60] bg-white"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleNextYear}
+              aria-label="Հաջորդ տարի"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#6a00d1] transition-colors hover:bg-[#f4ecfb]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Տարվա բովանդակություն և նկար */}
+          <div className="mx-auto grid max-w-[1040px] grid-cols-1 items-center gap-6 lg:grid-cols-12">
+            <div className="rounded-br-[36px] bg-[#f4effa] p-7 sm:p-9 lg:col-span-6">
+              <p className="text-[14px] leading-[1.7] text-[#2d2d32]">{currentHistory.text}</p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-[2px] bg-[#e6e6ea] shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+                <img
+                  src={currentHistory.image}
+                  alt={`Բանկի պատմությունը ${currentHistory.year}`}
+                  className="h-[250px] w-full object-cover sm:h-[310px]"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ---------- 4. Կորպորատիվ սոցիալական պատասխանատվություն ---------- */}
       <section className="w-full bg-[#f8f7fa] py-16 sm:py-20">

@@ -10,11 +10,11 @@ import LatestNews from '../components/LatestNews';
 import CurrencyAndAddresses from '../components/CurrencyAndAddresses'; 
 import ReviewsSlider from '../components/ReviewsSlider';
 
-const Home = () => {
+const Home = ({ faces = [] }) => {
   return (
     <main className="w-full flex flex-col bg-white">
       <Slider />
-      <BiometricSection />
+      <BiometricSection faces={faces} />
       <EvocaCardSlider />
       <EvocaSection />
       <EvocaCalculator />
@@ -22,7 +22,7 @@ const Home = () => {
       <PartnersSlider />
       <LatestNews />
       <CurrencyAndAddresses />
-      <ReviewsSlider/>
+      <ReviewsSlider />
     </main>
   );
 };

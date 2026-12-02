@@ -1,42 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase"
 
 export default function CreditHistoryScore() {
   const [openFaq, setOpenFaq] = useState(null);
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const faqs = [
-    {
-      q: "Ի՞նչ է վարկային պատմությունը",
-      a: "«Վարկային տեղեկատվության շրջանառության և վարկային բյուրոների գործունեության մասին» ՀՀ օրենքի համաձայն վարկային տեղեկատվությունը վարկային տեղեկատվության սուբյեկտի կողմից ստանձնած պարտավորությունների վերաբերյալ տեղեկատվությունն է, որը ցույց է տալիս վարկային տեղեկատվության սուբյեկտի պարտքերը, վճարումները, վճարումների սովորությունները կամ պարտավորությունների կամ դրանց կատարման վերաբերյալ տեղեկատվություններ: Այն, որպես կանոն, օգտագործվում է ֆինանսական կազմակերպությունների կողմից վարկերի տրամադրման, ինչպես նաև արտադրող և վաճառող կամ ծառայություններ մատուցող կազմակերպությունների կողմից՝ տարաժամկետ վճարման սկզբունքով («ապառիկ») ապրանքների/ծառայությունների իրացման վերաբերյալ որոշում կայացնելու ընթացքում:",
-    },
-    {
-      q: "Որո՞նք են վարկային պատմության ձևավորման աղբյուրները",
-      a: "Վարկային պատմության ձևավորման աղբյուրներն են ԱՔՌԱ գործընկերները (բանկերը, վարկային կազմակերպությունները, ապահովագրական ընկերությունները, հետաձգված վճարումներով գործարքներ իրականացնող կազմակերպությունները, ինչպես նաև՝ հանրային տվյալների բազաներից ՀՀ կառավարության սահմանած կարգով վարկային բյուրոյին անձանց վերաբերյալ տեղեկություններ տրամադրող պետական մարմինները), որոնք տրամադրում են վարկային տեղեկատվության սուբյեկտի վերաբերյալ տեղեկություններ(տվյալներ):",
-    },
-    {
-      q: "Ի՞նչ է վարկային բյուրոն",
-      a: "Վարկային բյուրոն իրականացնում է իրավաբանական և ֆիզիկական անձանց ֆինանսական պարտավորությունների կատարման վերաբերյալ տեղեկության (վարկային տեղեկատվության) հավաքագրում, մշակում, պահպանում, տրամադրում, ինչպես նաև դրանց հիման վրա վարկային զեկույցի պատրաստման գործունեություն:",
-    },
-    {
-      q: "Ի՞նչ է վարկային զեկույցը",
-      a: "Վարկային զեկույցը գրավոր կամ էլեկտրոնային փաստաթուղթ է, որը պարունակում է վարկային տեղեկատվության սուբյեկտի (ֆիզիկական կամ իրավաբանական) և նրա կողմից ստանձնած տնտեսվարող կազմակերպությունների նկատմամբ ֆինանսական պարտավորությունների կատարման վերաբերյալ տեղեկատվություն: Զեկույցը կազմված է ԱՔՌԱ գործընկեր կազմակերպություններից ստացված տվյալների հիման վրա և արտացոլում է հարցման պահից վերջին 5 տարվա վարկային տվյալները:",
-    },
-    {
-      q: "Որքա՞ն ժամանակ է պահպանվում վարկային պատմությունը",
-      a: "Համաձայն «Վարկային տեղեկատվության շրջանառության և վարկային բյուրոների գործունեության մասին» ՀՀ օրենքի 11-րդ հոդվածի դրույթների, «վարկային բյուրոյի կողմից տրամադրվող վարկային զեկույցներում չպետք է ներառվի վարկային զեկույցի տրամադրման պահին նախորդող հինգ տարուց ավելի վարկային տեղեկատվություն»:",
-    },
-    {
-      q: "Ինչպե՞ս բարելավել վարկային պատմությունը",
-      a: "Նախ, անհրաժեշտ է լիովին մարել նախկինում գոյացած ժամկետանց պարտավորությունների վճարումները: Բացի այդ, ներկա պահին գործող վարկերի մասով անհրաժեշտ է բացառել ժամկետանց՝ նույնիսկ մեկ օրվա կտրվածքով պարտավորությունների գոյացումը:",
-    },
-    {
-      q: "Ո՞ւր դիմել եթե վարկային պատմությունը սխալ է",
-      a: "Եթե վարկառուի վարկային պատմության մեջ առկա են սխալ կամ թերի տվյալներ, ապա պարզաբանման և ուղղման նպատակով վարկառուն կարող է այդ մասին տեղեկացնել վարկային բյուրոյին կամ ուղղակիորեն դիմել տեղեկատվություն տրամադրող սուբյեկտներին: Տեղեկացումը կարող է իրականացվել համապատասխան գրավոր դիմում ներկայացնելու միջոցով կամ էլեկտրոնային եղանակով՝ «Իմ ԱՔՌԱ» անձնական գրասենյակից:",
-    },
-  ];
+  useEffect(() => {
+    async function loadFaqs() {
+      try {
+        const snapshot = await getDocs(collection(db, "faqs"));
+        const items = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setFaqs(items);
+      } catch (err) {
+        console.error("Firestore read error:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadFaqs();
+  }, []);
 
   return (
     <div className="min-h-screen bg-white font-['Noto_Sans_Armenian','Noto_Sans',sans-serif] text-[#1d1d1f] pb-24">
@@ -56,45 +48,52 @@ export default function CreditHistoryScore() {
           </p>
         </div>
 
-        {/* Հարցուպատասխան (Accordion / Accordion-style FAQ) */}
+        {/* Հարցուպատասխան (Firestore-ից) */}
         <div className="mb-16">
           <h2 className="text-2xl font-bold mb-6 text-[#1d1d1f]">
             Հաճախ տրվող հարցեր վարկային պատմության մասին
           </h2>
-          <div className="flex flex-col gap-4">
-            {faqs.map((faq, idx) => (
-              <div
-                key={idx}
-                className="border border-[#e5e5ea] rounded-2xl overflow-hidden transition-all duration-200"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleFaq(idx)}
-                  className="w-[100%] flex justify-between items-center p-5 sm:p-6 bg-[#f8f8fa] hover:bg-[#f2f2f7] text-left cursor-pointer transition-colors"
+
+          {loading ? (
+            <p className="text-[#515154]">Բեռնվում է...</p>
+          ) : faqs.length === 0 ? (
+            <p className="text-[#8e8e93]">Հարցեր դեռ չկան Firestore-ում։</p>
+          ) : (
+            <div className="flex flex-col gap-4">
+              {faqs.map((faq, idx) => (
+                <div
+                  key={faq.id || idx}
+                  className="border border-[#e5e5ea] rounded-2xl overflow-hidden transition-all duration-200"
                 >
-                  <span className="font-bold text-[16px] sm:text-[18px] text-[#1d1d1f]">
-                    - {faq.q}
-                  </span>
-                  <svg
-                    className={`w-5 h-5 text-[#6a00d1] transition-transform duration-200 shrink-0 ${
-                      openFaq === idx ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    viewBox="0 0 24 24"
+                  <button
+                    type="button"
+                    onClick={() => toggleFaq(idx)}
+                    className="w-[100%] flex justify-between items-center p-5 sm:p-6 bg-[#f8f8fa] hover:bg-[#f2f2f7] text-left cursor-pointer transition-colors"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-                {openFaq === idx && (
-                  <div className="p-5 sm:p-6 bg-white border-t border-[#e5e5ea] text-[#515154] text-[15px] leading-relaxed">
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+                    <span className="font-bold text-[16px] sm:text-[18px] text-[#1d1d1f]">
+                      - {faq.q}
+                    </span>
+                    <svg
+                      className={`w-5 h-5 text-[#6a00d1] transition-transform duration-200 shrink-0 ${
+                        openFaq === idx ? "rotate-180" : ""
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  {openFaq === idx && (
+                    <div className="p-5 sm:p-6 bg-white border-t border-[#e5e5ea] text-[#515154] text-[15px] leading-relaxed">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Վարկի տրամադրման որոշման չափանիշները */}

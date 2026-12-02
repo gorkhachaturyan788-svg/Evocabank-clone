@@ -1,119 +1,91 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../firebase";
 
-const CATEGORIES = ["Բիզնես", "Կենսակերպ", "Ներդրումներ"];
-
-const HERO_POST = {
-  id: "monthly-recap",
-  category: "Կենսակերպ",
-  title: "Monthly Recap",
-  excerpt:
-    "Monthly Recap-ն օգնում է ամփոփել ամիսը, հասկանալ ձեռքբերումները, բաց թողածները և փոքր քայլերով կատարել մեծ ու արդյունավետ փոփոխություններ:",
-  date: "05.01.2026",
-  image: "https://www.evoca.am/images-cache/blogs/1/17683779856926/780x585.png",
-  slug: "/blog/monthly-recap",
+const INITIAL_BLOG_DATA = {
+  categories: [],
+  heroPost: null,
+  dontMissFeatured: null,
+  dontMissGrid: [],
+  bestPost: null,
+  bottomPosts: [],
 };
-
-const DONT_MISS_FEATURED = {
-  id: "evocainvest-transactions",
-  category: "Ներդրումներ",
-  title: "EvocaINVEST. ինչպե՞ս կատարել գործարքներ",
-  excerpt:
-    "Այս բլոգում կներկայացնենք EvocaINVEST-ն, ինչպես նաև գործարքներ կնքելու համար առաջնային անհրաժեշտ գործիքներից օգտվելու քայլերը:",
-  date: "15.05.2024",
-  image: "https://www.evoca.am/images-cache/blogs/1/17186317173483/616x462.jpg",
-  slug: "/blog/evocainvest-how-to-trade",
-};
-
-const DONT_MISS_GRID = [
-  {
-    id: "investment-dos-donts",
-    category: "Ներդրումներ",
-    title: "Ներդրումների կարելիներն ու չի կարելիները",
-    date: "23.04.2024",
-    image: "https://www.evoca.am/images-cache/blogs/1/17138737784517/450x295.jpg",
-    slug: "/blog/investment-dos-and-donts",
-  },
-  {
-    id: "small-steps-big-income",
-    category: "Ներդրումներ",
-    title: "Փոքր քայլերով դեպի մեծ եկամուտներ",
-    date: "11.04.2024",
-    image: "https://www.evoca.am/images-cache/blogs/1/17128187874533/450x295.jpg",
-    slug: "/blog/small-steps-big-income",
-  },
-  {
-    id: "start-business-armenia",
-    category: "Բիզնես",
-    title: "Ինչպե՞ս սկսել բիզնես Հայաստանում",
-    date: "04.04.2024",
-    image: "https://www.evoca.am/images-cache/blogs/1/16691870758279/450x295.jpg",
-    slug: "/blog/how-to-start-business-armenia",
-  },
-  {
-    id: "lifestyle-inspiration",
-    category: "Կենսակերպ",
-    title: "Ժամանակակից կենսակերպ և ոգեշնչում",
-    date: "28.03.2024",
-    image: "https://www.evoca.am/images-cache/blogs/1/16443271105456/450x295.png",
-    slug: "/blog/lifestyle-inspiration",
-  },
-];
-
-const BEST_POST = {
-  id: "new-year-evoca-dream",
-  category: "Կենսակերպ",
-  title: "Ամանորի քո Evocaգույն երազանքը",
-  excerpt:
-    "Ավելի հաճելի է նվեր նվիրել, թե՞ ստանալ։ Ինչպե՞ս երազանքը պահել Ամանորի գիշերը։ Ո՞րն է ամենաթրենդային նվերի տարբերակը։ Բոլոր պատասխանները կգտնես բլոգում:",
-  date: "21.12.2023",
-  image: "https://www.evoca.am/images-cache/blogs/1/1703162335976/780x585.png",
-  slug: "/blog/new-year-evoca-dream",
-};
-
-const BOTTOM_POSTS = [
-  {
-    id: "cinema-premieres-2021",
-    category: "Կենսակերպ",
-    title: "2021-ը դարձել է կինո պրեմիերաների մրցավազք",
-    date: "01.02.2021",
-    image: "https://www.evoca.am/images-cache/blogs/1/16329119822114/438x328.jpg",
-    slug: "/blog/cinema-premieres-2021",
-  },
-  {
-    id: "top-21-series-2021",
-    category: "Կենսակերպ",
-    title: "2021-ի ամենասպասված 21 սերիալները",
-    date: "18.01.2021",
-    image: "https://www.evoca.am/images-cache/blogs/1/16329974590876/438x328.png",
-    slug: "/blog/top-21-series-2021",
-  },
-  {
-    id: "in-demand-professions-future",
-    category: "Կենսակերպ",
-    title: "Ապագայի ամենապահանջված մասնագիտությունները",
-    date: "22.06.2020",
-    image: "https://www.evoca.am/images-cache/blogs/1/16335957379/438x328.png",
-    slug: "/blog/in-demand-professions-future",
-  },
-];
 
 export default function Blog() {
   const [activeCategory, setActiveCategory] = useState(null);
+  const [blogData, setBlogData] = useState(INITIAL_BLOG_DATA);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchBlogPage() {
+      try {
+        setLoading(true);
+        setError(null);
+        const docRef = doc(db, "pages", "blog");
+        const snap = await getDoc(docRef);
+
+        if (!isMounted) return;
+
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          setBlogData({
+            categories: Array.isArray(data.categories) ? data.categories : [],
+            heroPost: data.heroPost ?? null,
+            dontMissFeatured: data.dontMissFeatured ?? null,
+            dontMissGrid: Array.isArray(data.dontMissGrid) ? data.dontMissGrid : [],
+            bestPost: data.bestPost ?? null,
+            bottomPosts: Array.isArray(data.bottomPosts) ? data.bottomPosts : [],
+          });
+        } else {
+          setBlogData(INITIAL_BLOG_DATA);
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error("Failed to fetch blog data from Firestore:", err);
+          setError("Տվյալները բեռնելիս սխալ առաջացավ։");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchBlogPage();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const {
+    categories,
+    heroPost,
+    dontMissFeatured,
+    dontMissGrid,
+    bestPost,
+    bottomPosts,
+  } = blogData;
 
   const filteredGrid = useMemo(() => {
-    if (!activeCategory) return DONT_MISS_GRID;
-    return DONT_MISS_GRID.filter((post) => post.category === activeCategory);
-  }, [activeCategory]);
+    if (!activeCategory) return dontMissGrid;
+    return dontMissGrid.filter((post) => post.category === activeCategory);
+  }, [activeCategory, dontMissGrid]);
 
   const filteredBottom = useMemo(() => {
-    if (!activeCategory) return BOTTOM_POSTS;
-    return BOTTOM_POSTS.filter((post) => post.category === activeCategory);
-  }, [activeCategory]);
+    if (!activeCategory) return bottomPosts;
+    return bottomPosts.filter((post) => post.category === activeCategory);
+  }, [activeCategory, bottomPosts]);
 
-  const showHero = !activeCategory || HERO_POST.category === activeCategory;
-  const showFeatured = !activeCategory || DONT_MISS_FEATURED.category === activeCategory;
-  const showBest = !activeCategory || BEST_POST.category === activeCategory;
+  const showHero = Boolean(heroPost) && (!activeCategory || heroPost.category === activeCategory);
+  const showFeatured =
+    Boolean(dontMissFeatured) &&
+    (!activeCategory || dontMissFeatured.category === activeCategory);
+  const showBest = Boolean(bestPost) && (!activeCategory || bestPost.category === activeCategory);
 
   return (
     <div className="w-full overflow-x-hidden bg-white font-['Noto_Sans_Armenian','Noto_Sans',Arial,sans-serif] text-[#1d1d1f]">
@@ -127,9 +99,15 @@ export default function Blog() {
           Բլոգ
         </h1>
 
+        {error && (
+          <div className="mb-5 rounded-[6px] border border-red-200 bg-red-50 px-4 py-3 text-[14px] text-red-700">
+            {error}
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const isSelected = activeCategory === category;
               return (
                 <button
@@ -156,49 +134,51 @@ export default function Blog() {
             <span aria-hidden="true">&gt;</span>
           </Link>
         </div>
+
+        {loading && (
+          <p className="mt-4 text-[13px] text-[#6e6e73]">Թարմացվում են տվյալները...</p>
+        )}
       </section>
 
-      {/* ---------- 2. Hero Բլոկ (Monthly Recap) ---------- */}
+      {/* ---------- 2. Hero Բլոկ ---------- */}
       {showHero && (
         <section className="relative w-full py-6">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
             <div className="relative rounded-bl-[44px] bg-[#f4f3f6] px-6 py-12 sm:px-12 lg:px-16 lg:py-14">
               <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-10 lg:grid-cols-12">
-                {/* Ձախ տեքստային մաս */}
                 <div className="lg:col-span-5">
                   <div className="mb-4 flex items-center gap-2.5">
                     <span className="inline-block h-4 w-3.5 bg-[#2d005c]" aria-hidden="true" />
                     <span className="text-[14px] font-medium text-[#2d005c]">
-                      {HERO_POST.category}
+                      {heroPost.category}
                     </span>
                   </div>
 
-                  <Link to={HERO_POST.slug} className="group block">
+                  <Link to={heroPost.slug} className="group block">
                     <h2 className="mb-4 text-[30px] font-bold leading-[1.2] text-[#1d1d1f] transition-colors group-hover:text-[#6a00d1] sm:text-[34px]">
-                      {HERO_POST.title}
+                      {heroPost.title}
                     </h2>
                   </Link>
 
                   <p className="mb-8 max-w-[430px] text-[15px] leading-[1.65] text-[#4a4a4f]">
-                    {HERO_POST.excerpt}
+                    {heroPost.excerpt}
                   </p>
 
-                  <div className="text-[13px] font-normal text-[#6e6e73]">{HERO_POST.date}</div>
+                  <div className="text-[13px] font-normal text-[#6e6e73]">{heroPost.date}</div>
                 </div>
 
-                {/* Աջ նկարը՝ վերին ձախ անկյունային շրջանակով */}
                 <div className="relative lg:col-span-7">
                   <div
                     className="pointer-events-none absolute -top-4 -left-4 z-10 h-9 w-9 border-t-[5px] border-l-[5px] border-[#1d1d1f]"
                     aria-hidden="true"
                   />
                   <Link
-                    to={HERO_POST.slug}
+                    to={heroPost.slug}
                     className="group block overflow-hidden rounded-[4px] bg-white shadow-[0_14px_34px_rgba(0,0,0,0.08)]"
                   >
                     <img
-                      src={HERO_POST.image}
-                      alt={HERO_POST.title}
+                      src={heroPost.image}
+                      alt={heroPost.title}
                       className="h-[340px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] sm:h-[420px]"
                     />
                   </Link>
@@ -216,16 +196,15 @@ export default function Blog() {
         </h2>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Ձախ մեծ հոդված */}
           {showFeatured && (
             <article className="lg:col-span-6">
               <Link
-                to={DONT_MISS_FEATURED.slug}
+                to={dontMissFeatured.slug}
                 className="group block overflow-hidden rounded-[4px] bg-[#161618]"
               >
                 <img
-                  src={DONT_MISS_FEATURED.image}
-                  alt={DONT_MISS_FEATURED.title}
+                  src={dontMissFeatured.image}
+                  alt={dontMissFeatured.title}
                   className="h-[310px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] sm:h-[385px]"
                 />
               </Link>
@@ -233,29 +212,28 @@ export default function Blog() {
               <div className="mt-4 flex items-center gap-2.5">
                 <span className="inline-block h-3.5 w-[3px] bg-[#2d005c]" aria-hidden="true" />
                 <span className="text-[13px] font-medium text-[#2d005c]">
-                  {DONT_MISS_FEATURED.category}
+                  {dontMissFeatured.category}
                 </span>
               </div>
 
-              <Link to={DONT_MISS_FEATURED.slug} className="group block">
+              <Link to={dontMissFeatured.slug} className="group block">
                 <h3 className="mt-2.5 text-[22px] font-bold leading-[1.35] text-[#1d1d1f] transition-colors group-hover:text-[#6a00d1]">
-                  {DONT_MISS_FEATURED.title}
+                  {dontMissFeatured.title}
                 </h3>
               </Link>
 
               <p className="mt-3 text-[14px] leading-[1.6] text-[#5c5c62]">
-                {DONT_MISS_FEATURED.excerpt}
+                {dontMissFeatured.excerpt}
               </p>
 
-              <div className="mt-4 text-[12px] text-[#9a9aa0]">{DONT_MISS_FEATURED.date}</div>
+              <div className="mt-4 text-[12px] text-[#9a9aa0]">{dontMissFeatured.date}</div>
             </article>
           )}
 
-          {/* Աջ ցանց՝ 2x2 քարտեր */}
           <div className={showFeatured ? "lg:col-span-6" : "lg:col-span-12"}>
             <div className="grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2">
-              {filteredGrid.map((post) => (
-                <article key={post.id} className="flex flex-col">
+              {filteredGrid.map((post, idx) => (
+                <article key={post.id || `${post.slug}-${idx}`} className="flex flex-col">
                   <Link
                     to={post.slug}
                     className="group block overflow-hidden rounded-[4px] bg-[#f4f3f6]"
@@ -295,15 +273,14 @@ export default function Blog() {
 
           <div className="rounded-[6px] bg-[#f4f3f6] p-6 sm:p-10 lg:p-12">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              {/* Նկար՝ ներքևի աջ անկյունային շրջանակով */}
               <div className="relative lg:col-span-6">
                 <Link
-                  to={BEST_POST.slug}
+                  to={bestPost.slug}
                   className="group block overflow-hidden rounded-[4px] bg-[#4b1285] shadow-[0_12px_28px_rgba(0,0,0,0.08)]"
                 >
                   <img
-                    src={BEST_POST.image}
-                    alt={BEST_POST.title}
+                    src={bestPost.image}
+                    alt={bestPost.title}
                     className="h-[290px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] sm:h-[340px]"
                   />
                 </Link>
@@ -313,26 +290,25 @@ export default function Blog() {
                 />
               </div>
 
-              {/* Տեքստային մաս */}
               <div className="lg:col-span-6 lg:pl-4">
                 <div className="mb-3.5 flex items-center gap-2.5">
                   <span className="inline-block h-4 w-3.5 bg-[#2d005c]" aria-hidden="true" />
                   <span className="text-[14px] font-medium text-[#2d005c]">
-                    {BEST_POST.category}
+                    {bestPost.category}
                   </span>
                 </div>
 
-                <Link to={BEST_POST.slug} className="group block">
+                <Link to={bestPost.slug} className="group block">
                   <h3 className="mb-4 text-[26px] font-bold leading-[1.28] text-[#1d1d1f] transition-colors group-hover:text-[#6a00d1] sm:text-[30px]">
-                    {BEST_POST.title}
+                    {bestPost.title}
                   </h3>
                 </Link>
 
                 <p className="mb-7 max-w-[460px] text-[14px] leading-[1.65] text-[#4a4a4f]">
-                  {BEST_POST.excerpt}
+                  {bestPost.excerpt}
                 </p>
 
-                <div className="text-[12px] text-[#7c7c82]">{BEST_POST.date}</div>
+                <div className="text-[12px] text-[#7c7c82]">{bestPost.date}</div>
               </div>
             </div>
           </div>
@@ -342,8 +318,8 @@ export default function Blog() {
       {/* ---------- 5. Ստորին 3 Սյունակ Բլոգային Քարտեր ---------- */}
       <section className="mx-auto max-w-[1340px] px-6 pt-4 pb-20 lg:px-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          {filteredBottom.map((post) => (
-            <article key={post.id} className="flex flex-col">
+          {filteredBottom.map((post, idx) => (
+            <article key={post.id || `${post.slug}-${idx}`} className="flex flex-col">
               <Link
                 to={post.slug}
                 className="group block overflow-hidden rounded-[4px] bg-[#f4f3f6]"

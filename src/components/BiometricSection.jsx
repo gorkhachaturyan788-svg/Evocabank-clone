@@ -1,46 +1,55 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 
-const faces = [
-  "https://www.evoca.am/img/temp/biometric/face3.png",
-  "https://www.evoca.am/img/temp/biometric/face1.png",
-  "https://www.evoca.am/img/temp/biometric/face2.png"
-];
-
-export default function BiometricSection() {
+export default function BiometricSection({ faces = [] }) {
   const [currentFace, setCurrentFace] = useState(0);
 
   // Արագ և հարթ հերթափոխություն (1.8 վայրկյանը մեկ)
   useEffect(() => {
+    if (!faces.length) return;
     const interval = setInterval(() => {
       setCurrentFace((prev) => (prev + 1) % faces.length);
     }, 1800);
     return () => clearInterval(interval);
-  }, []);
+  }, [faces.length]);
+
+  useEffect(() => {
+    if (currentFace >= faces.length) {
+      setCurrentFace(0);
+    }
+  }, [faces.length, currentFace]);
 
   return (
     <section className="w-full bg-white py-20 px-6 md:px-16 flex items-center justify-center">
       <div className="max-w-6xl w-full flex flex-col lg:flex-row items-center justify-between gap-16">
-        
         {/* Ձախ կողմը՝ Եռանկյունաձև վահանակ և բիոմետրիկ դեմքեր */}
         <div className="relative flex items-center justify-center w-full lg:w-1/2">
           {/* Հետևի կետավոր կլոր շրջանակը */}
           <div className="absolute w-[360px] h-[360px] md:w-[420px] md:h-[420px] rounded-full border border-dashed border-purple-200 -z-0"></div>
-          
+
           {/* Մանուշակագույն հակառակ եռանկյունի (ճիշտ չափերով և հարթ անկյուններով) */}
-          <div className="relative z-10 w-[300px] h-[340px] md:w-[340px] md:h-[390px] bg-[#6500df] overflow-hidden shadow-2xl flex items-center justify-center"
-               style={{ clipPath: "polygon(50% 100%, 0% 0%, 100% 0%)", borderRadius: "30px" }}>
-            
+          <div
+            className="relative z-10 w-[300px] h-[340px] md:w-[340px] md:h-[390px] bg-[#6500df] overflow-hidden shadow-2xl flex items-center justify-center"
+            style={{ clipPath: "polygon(50% 100%, 0% 0%, 100% 0%)", borderRadius: "30px" }}
+          >
             {/* Դեմքի նկարը */}
-            <img 
-              src={faces[currentFace]} 
-              alt="Biometric Verification" 
-              className="w-full h-full object-cover object-top scale-110 transition-opacity duration-300"
-            />
+            {faces[currentFace] && (
+              <img
+                src={faces[currentFace]}
+                alt="Biometric Verification"
+                className="w-full h-full object-cover object-top scale-110 transition-opacity duration-300"
+              />
+            )}
 
             {/* Շարժվող սպիտակ բիոմետրիկ գծեր և կետեր (Dynamic SVG Mesh) */}
-            <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-90 animate-pulse" viewBox="0 0 300 350">
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none opacity-90 animate-pulse"
+              viewBox="0 0 300 350"
+            >
               <g stroke="white" strokeWidth="1.2" fill="none">
-                <polygon points="150,55 105,75 150,115 195,75" className="transition-all duration-500" />
+                <polygon
+                  points="150,55 105,75 150,115 195,75"
+                  className="transition-all duration-500"
+                />
                 <polygon points="105,75 80,130 105,145 150,115" />
                 <polygon points="195,75 220,130 195,145 150,115" />
                 <polygon points="105,145 150,165 150,200 105,180" />
@@ -66,7 +75,6 @@ export default function BiometricSection() {
                 <circle cx="150" cy="275" r="3.5" />
               </g>
             </svg>
-
           </div>
         </div>
 
@@ -75,17 +83,19 @@ export default function BiometricSection() {
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight mb-4">
             Դարձի՛ր Evocabank-ի հաճախորդ բիոմետրիկ նույնականացմամբ
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg mb-8 leading-relaxed">
-            Սկանավորի՛ր QR կոդը, ներբեռնի՛ր <span className="font-semibold text-gray-900">EvocaTOUCH</span> հարմարավետ հավելվածը, ստեղծի՛ր քո հաշիվը և ստացի՛ր քարտ։
+            Սկանավորի՛ր QR կոդը, ներբեռնի՛ր{" "}
+            <span className="font-semibold text-gray-900">EvocaTOUCH</span> հարմարավետ
+            հավելվածը, ստեղծի՛ր քո հաշիվը և ստացի՛ր քարտ։
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-8 w-full">
             {/* QR Կոդի բլոկ */}
             <div className="p-3 bg-white border-2 border-purple-600 rounded-2xl shadow-md flex items-center justify-center">
-              <img 
-                src="https://www.evoca.am/img/biometric-section-QR-Code.png" 
-                alt="Evoca QR Code" 
+              <img
+                src="https://www.evoca.am/img/biometric-section-QR-Code.png"
+                alt="Evoca QR Code"
                 className="w-[120px] h-[120px] object-contain"
               />
             </div>
@@ -97,9 +107,7 @@ export default function BiometricSection() {
               </button>
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );

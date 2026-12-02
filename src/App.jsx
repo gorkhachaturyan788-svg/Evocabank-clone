@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "./firebase";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
+import { auth, db } from "./firebase";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -70,10 +71,47 @@ function Layout() {
     normalizedPath.startsWith("/instant-payments");
 
   const [user, setUser] = useState(null);
+  const [historyItems, setHistoryItems] = useState([]);
+  const [biometricFaces, setBiometricFaces] = useState([]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => setUser(u));
     return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    async function fetchAboutGeneral() {
+      try {
+        const snap = await getDoc(doc(db, "pages", "about_general"));
+        if (snap.exists()) {
+          const data = snap.data();
+          const sorted = [...(data.historyItems || [])].sort(
+            (a, b) => Number(a.order) - Number(b.order)
+          );
+          setHistoryItems(sorted);
+        }
+      } catch (error) {
+        console.error("Failed to fetch about_general:", error);
+      }
+    }
+
+    fetchAboutGeneral();
+  }, []);
+
+  useEffect(() => {
+    async function fetchBiometricFaces() {
+      try {
+        const snap = await getDocs(collection(db, "biometricFaces"));
+        const urls = snap.docs
+          .map((d) => d.data().url)
+          .filter(Boolean);
+        setBiometricFaces(urls);
+      } catch (error) {
+        console.error("Failed to fetch biometricFaces:", error);
+      }
+    }
+
+    fetchBiometricFaces();
   }, []);
 
   return (
@@ -82,7 +120,7 @@ function Layout() {
 
       <main className="flex-grow">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home faces={biometricFaces} />} />
 
           {/* Բլոգ և Նորություններ */}
           <Route path="/blog" element={<Blog />} />
@@ -96,8 +134,14 @@ function Layout() {
           <Route path="/career" element={<Navigate to="/career/life" replace />} />
 
           {/* Մեր մասին / Ընդհանուր տեղեկատվություն */}
-          <Route path="/about/general" element={<AboutGeneral />} />
-          <Route path="/about/*" element={<AboutGeneral />} />
+          <Route
+            path="/about/general"
+            element={<AboutGeneral historyItems={historyItems} />}
+          />
+          <Route
+            path="/about/*"
+            element={<AboutGeneral historyItems={historyItems} />}
+          />
 
           {/* Կարիերա / Evoca Լայֆ */}
           <Route path="/career/life" element={<EvocaLife />} />
