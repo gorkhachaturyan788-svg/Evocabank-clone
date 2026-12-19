@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 export default function BiometricSection({ faces = [] }) {
   const [currentFace, setCurrentFace] = useState(0);
 
-  // Արագ և հարթ հերթափոխություն (1.8 վայրկյանը մեկ)
   useEffect(() => {
     if (!faces.length) return;
     const interval = setInterval(() => {
@@ -21,17 +20,15 @@ export default function BiometricSection({ faces = [] }) {
   return (
     <section className="w-full bg-white py-20 px-6 md:px-16 flex items-center justify-center">
       <div className="max-w-6xl w-full flex flex-col lg:flex-row items-center justify-between gap-16">
-        {/* Ձախ կողմը՝ Եռանկյունաձև վահանակ և բիոմետրիկ դեմքեր */}
+    
         <div className="relative flex items-center justify-center w-full lg:w-1/2">
-          {/* Հետևի կետավոր կլոր շրջանակը */}
+
           <div className="absolute w-[360px] h-[360px] md:w-[420px] md:h-[420px] rounded-full border border-dashed border-purple-200 -z-0"></div>
 
-          {/* Մանուշակագույն հակառակ եռանկյունի (ճիշտ չափերով և հարթ անկյուններով) */}
           <div
             className="relative z-10 w-[300px] h-[340px] md:w-[340px] md:h-[390px] bg-[#6500df] overflow-hidden shadow-2xl flex items-center justify-center"
             style={{ clipPath: "polygon(50% 100%, 0% 0%, 100% 0%)", borderRadius: "30px" }}
           >
-            {/* Դեմքի նկարը */}
             {faces[currentFace] && (
               <img
                 src={faces[currentFace]}
@@ -40,7 +37,6 @@ export default function BiometricSection({ faces = [] }) {
               />
             )}
 
-            {/* Շարժվող սպիտակ բիոմետրիկ գծեր և կետեր (Dynamic SVG Mesh) */}
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none opacity-90 animate-pulse"
               viewBox="0 0 300 350"
@@ -60,7 +56,6 @@ export default function BiometricSection({ faces = [] }) {
                 <polyline points="220,130 245,175 195,180" />
                 <polyline points="115,245 150,275 185,245" />
               </g>
-              {/* Հանգույցների շարժվող կետերը */}
               <g fill="white" className="animate-ping">
                 <circle cx="150" cy="55" r="3" />
                 <circle cx="105" cy="75" r="2.5" />
@@ -78,7 +73,6 @@ export default function BiometricSection({ faces = [] }) {
           </div>
         </div>
 
-        {/* Աջ կողմը՝ Տեքստ, QR կոդ և Կոճակ */}
         <div className="w-full lg:w-1/2 flex flex-col items-start text-left">
           <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 leading-tight mb-4">
             Դարձի՛ր Evocabank-ի հաճախորդ բիոմետրիկ նույնականացմամբ
@@ -100,7 +94,6 @@ export default function BiometricSection({ faces = [] }) {
               />
             </div>
 
-            {/* Իմանալ ավելին կոճակ */}
             <div>
               <button className="bg-[#6500df] hover:bg-[#5200b3] text-white font-medium px-8 py-3.5 rounded-full shadow-lg transition duration-300">
                 Իմանալ ավելին

@@ -10,6 +10,9 @@ import Home from "./pages/Home";
 import Blog from "./components/Blog";
 import News from "./components/News";
 import EvocaLife from "./components/EvocaLife";
+import Benefits from "./components/Benefits";
+import CareerFaq from "./components/CareerFaq";
+import HowToApply from "./components/HowToApply";
 import AboutGeneral from "./components/AboutGeneral";
 import InstantPayments from "./components/InstantPayments";
 import EvocabankPayments from "./components/EvocabankPayments";
@@ -145,6 +148,9 @@ function Layout() {
 
           {/* Կարիերա / Evoca Լայֆ */}
           <Route path="/career/life" element={<EvocaLife />} />
+          <Route path="/career/life/benefits" element={<Benefits />} />
+          <Route path="/career/life/faq" element={<CareerFaq />} />
+          <Route path="/career/life/how-to-apply" element={<HowToApply />} />
           <Route path="/career/*" element={<EvocaLife />} />
 
           {/* Ակնթարթային վճարումներ */}

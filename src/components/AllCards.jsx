@@ -172,6 +172,7 @@ export default function AllCards() {
   );
 
   return (
+    
     <div className="w-full bg-white text-[#1d1d1f] font-['Noto_Sans_Armenian','Noto_Sans',sans-serif] py-10 px-4 sm:px-8 xl:px-20">
       <div className="max-w-[1400px] mx-auto">
         
