@@ -13,7 +13,16 @@ import EvocaLife from "./components/EvocaLife";
 import Benefits from "./components/Benefits";
 import CareerFaq from "./components/CareerFaq";
 import HowToApply from "./components/HowToApply";
+import CareerJobs from "./components/CareerJobs";
+import Internship from "./components/Internship";
+import EvocaBridge from "./components/EvocaBridge";
 import AboutGeneral from "./components/AboutGeneral";
+import Structure from "./components/Structure";
+import Shareholders from "./components/Shareholders";
+import Management from "./components/Management";
+import Partners from "./components/Partners";
+import Awards from "./components/Awards";
+import Csr from "./components/Csr";
 import InstantPayments from "./components/InstantPayments";
 import EvocabankPayments from "./components/EvocabankPayments";
 import InternationalOperators from "./components/InternationalOperators";
@@ -141,16 +150,27 @@ function Layout() {
             path="/about/general"
             element={<AboutGeneral historyItems={historyItems} />}
           />
+          <Route path="/about/structure" element={<Structure />} />
+          <Route path="/about/shareholders" element={<Shareholders />} />
+          <Route path="/about/management" element={<Management />} />
+          <Route path="/about/partners" element={<Partners />} />
+          <Route path="/about/awards" element={<Awards />} />
+          <Route path="/about/csr" element={<Csr />} />
           <Route
             path="/about/*"
             element={<AboutGeneral historyItems={historyItems} />}
           />
 
-          {/* Կարիերա / Evoca Լայֆ */}
+          {/* Կարիերա / Evoca Լայֆ և Աշխատանք */}
           <Route path="/career/life" element={<EvocaLife />} />
           <Route path="/career/life/benefits" element={<Benefits />} />
           <Route path="/career/life/faq" element={<CareerFaq />} />
           <Route path="/career/life/how-to-apply" element={<HowToApply />} />
+          <Route path="/career/jobs" element={<Navigate to="/career/jobs/vacancies" replace />} />
+          <Route path="/career/jobs/evoca" element={<CareerJobs />} />
+          <Route path="/career/jobs/vacancies" element={<CareerJobs />} />
+          <Route path="/career/jobs/internship" element={<Internship />} />
+          <Route path="/career/jobs/bridge" element={<EvocaBridge />} />
           <Route path="/career/*" element={<EvocaLife />} />
 
           {/* Ակնթարթային վճարումներ */}

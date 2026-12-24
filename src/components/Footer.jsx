@@ -5,9 +5,10 @@ const COLUMNS = [
   {
     title: "Բանկի մասին",
     links: [
-      { label: "Մեր մասին", href: "#" },
-      { label: "Ղեկավարություն", href: "#" },
-      { label: "Բաժնետերեր", href: "#" },
+      { label: "Մեր մասին", href: "/about/general" },
+      { label: "Կառուցվածք", href: "/about/structure" },
+      { label: "Ղեկավարություն", href: "/about/management" },
+      { label: "Բաժնետերեր", href: "/about/shareholders" },
       { label: "Հաշվետվություններ", href: "#" },
       { label: "Իրավական ակտեր", href: "#" },
       { label: "Սակագներ", href: "#" },
@@ -45,13 +46,13 @@ const COLUMNS = [
       { label: "Dibrary", href: "#" },
       { label: "Բուլլետիններ", href: "#" },
       { label: "Հետադարձ կապ", href: "#" },
-      { label: "Կայքի քարտեզ", href: "#" },
+      { label: "Կայքի քարտեզ", href: "/map" },
     ],
   },
 ];
 
 const CONTACT_LINKS = [
-  { label: "Բանկի հասցեները և աշխատաժամերը", href: "#" },
+  { label: "Բանկի հասցեները և աշխատաժամերը", href: "/map" },
   { label: "Կապ մեզ հետ", href: "#" },
   { label: "+374 10 605555", href: "tel:+37410605555" },
   { label: "8444", href: "tel:8444" },
